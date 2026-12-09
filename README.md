@@ -179,7 +179,7 @@ update systems, this variable is ignored.
 postgresql_transactional_update_reboot_ok: true
 ```
 
-Default: `null`
+Default: Not set
 
 ## Idempotence
 

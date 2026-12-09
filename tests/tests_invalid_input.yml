@@ -82,15 +82,17 @@
               ansible.builtin.set_fact:
                 __invalid_input_version_dict_failed: true
               when: >-
-                'postgresql_version must be a string or integer, got dict'
-                in __invalid_input_failure_messages
+                'postgresql_version must be a string or integer' in
+                __invalid_input_failure_messages or
+                'unable to convert to int' in
+                __invalid_input_failure_messages
 
         - name: Assert postgresql_version as dict was rejected
           ansible.builtin.assert:
             that:
               - __invalid_input_version_dict_failed | default(false)
             fail_msg: >-
-              assert_role_vars should reject postgresql_version when
+              The role should reject postgresql_version when
               given a dictionary value
 
         - name: Assert rejects postgresql_password as an integer
@@ -104,8 +106,8 @@
               ansible.builtin.set_fact:
                 __invalid_input_password_int_failed: true
               when: >-
-                'postgresql_password must be null or a string, got int'
-                in __invalid_input_failure_messages
+                'postgresql_password must be null or a string' in
+                __invalid_input_failure_messages
 
         - name: Assert postgresql_password as integer was rejected
           ansible.builtin.assert:
@@ -126,8 +128,8 @@
               ansible.builtin.set_fact:
                 __invalid_input_cert_name_int_failed: true
               when: >-
-                'postgresql_cert_name must be null or a string, got int'
-                in __invalid_input_failure_messages
+                'postgresql_cert_name must be null or a string' in
+                __invalid_input_failure_messages
 
         - name: Assert postgresql_cert_name as integer was rejected
           ansible.builtin.assert:
@@ -148,16 +150,53 @@
               ansible.builtin.set_fact:
                 __invalid_input_server_tuning_int_failed: true
               when: >-
-                'postgresql_server_tuning must be null or a boolean, got int'
-                in __invalid_input_failure_messages
+                'postgresql_server_tuning must be null or a boolean' in
+                __invalid_input_failure_messages or
+                'unable to convert to bool' in
+                __invalid_input_failure_messages
 
         - name: Assert postgresql_server_tuning as integer was rejected
           ansible.builtin.assert:
             that:
               - __invalid_input_server_tuning_int_failed | default(false)
             fail_msg: >-
-              assert_role_vars should reject postgresql_server_tuning
+              The role should reject postgresql_server_tuning
               when given an integer value
+
+        - name: Verify that null values behave like unset
+          block:
+            - name: Expose role variables for the cleanup
+              ansible.builtin.include_role:
+                name: linux-system-roles.postgresql
+                tasks_from: set_vars.yml
+                public: true
+
+            - name: Clean up the instance left by earlier tests
+              ansible.builtin.include_tasks: tasks/clean_instance.yml
+              tags: tests::cleanup
+
+            - name: Run role with null variable values
+              ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+              vars:
+                __sr_public: true
+                postgresql_version: null
+                postgresql_password: null
+                postgresql_cert_name: null
+                postgresql_server_tuning: null
+                postgresql_transactional_update_reboot_ok: null
+
+            - name: Check null values resolve to effective values as unset
+              ansible.builtin.assert:
+                that:
+                  - >-
+                    __postgresql_version | string ==
+                    __postgresql_version_default | string
+                  - >-
+                    __postgresql_server_tuning | string ==
+                    __postgresql_server_tuning_default | string
+                fail_msg: >-
+                  Explicit null values must behave exactly like unset
+                  variables
 
         - name: Assert repeated role invocations resolve current inputs
           block:

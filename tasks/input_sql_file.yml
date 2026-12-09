@@ -1,11 +1,7 @@
 ---
-- name: Verify if postgresql_password is set
-  assert:
-    that: postgresql_password is defined
-    fail_msg: >-
-      You must define postgresql_password variable to be able accessing
-      the database.
-
+# No postgresql_password check here: the variable has no default, and the
+# SQL input flow is expected to work without a password (local peer
+# authentication as the postgres user).
 - name: Copy SQL file on the host
   block:
     - name: Create a tempfile for the SQL file on the host
@@ -29,7 +25,7 @@
       become: true
       become_user: postgres
       environment:
-        PGPASSWORD: "{{ postgresql_password }}"
+        PGPASSWORD: "{{ postgresql_password | d('') }}"
       command:
         cmd: psql -U postgres -f "{{ __postgresql_sql_tempfile.path }}"
       register: __postgresql_output

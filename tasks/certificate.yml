@@ -69,6 +69,7 @@
 
 - name: Install user provided TLS certificates for postgresql
   when:
+    - postgresql_cert_name | d(none) is not none
     - __postgresql_cert.stat.exists
     - __postgresql_key.stat.exists
     - postgresql_certificates | length < 1
