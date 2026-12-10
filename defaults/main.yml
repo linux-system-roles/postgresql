@@ -4,13 +4,9 @@
 # This file also serves as a documentation for such a variables.
 
 # Examples of role input variables:
-postgresql_version: null
-postgresql_password: null
-postgresql_cert_name: null
-# the container build environment's RAM is independent from the deployment
-# (regardless if it's a bootc or system container one), so disable tuning there
-# by default
-postgresql_server_tuning: null
+# postgresql_version: 16
+# postgresql_password: secretpassword
+# postgresql_cert_name: /etc/certs/server
 postgresql_ssl_enable: false
 
 # If you want to generate the certificas in the postgresql role
@@ -21,8 +17,5 @@ postgresql_ssl_enable: false
 #     ca: self-sign
 postgresql_certificates: []
 postgresql_secure_logging: true
-
-# Transactional update reboot: true reboots, false only notifies, null fails
-postgresql_transactional_update_reboot_ok: null
 
 __postgresql_write_log_file: false

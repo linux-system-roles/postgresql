@@ -92,16 +92,14 @@
     - name: Reboot transactional update systems
       reboot:
         msg: Rebooting the system to apply transactional update changes.
-      when:
-        - postgresql_transactional_update_reboot_ok is not none
-        - postgresql_transactional_update_reboot_ok | bool
+      when: postgresql_transactional_update_reboot_ok | d(false) | bool
 
     - name: Fail if reboot is needed and not set
       fail:
         msg: >
           Reboot is required but not allowed. Please set 'postgresql_transactional_update_reboot_ok' to proceed.
       when:
-        - postgresql_transactional_update_reboot_ok is none
+        - postgresql_transactional_update_reboot_ok | d(none) is none
 
 - name: Init DB on booted systems (with postgresql-setup)
   when:
@@ -161,7 +159,7 @@
     enabled: true
 
 - name: Set and enable password
-  when: postgresql_password is not none
+  when: postgresql_password | d(none) is not none
   block:
     - name: Fail on non-booted hosts
       fail:

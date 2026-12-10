@@ -16,10 +16,11 @@
 
 - name: Set postgresql effective values from user input or defaults
   ansible.builtin.set_fact:
-    __postgresql_version: "{{ postgresql_version if postgresql_version is not none
+    __postgresql_version: "{{ postgresql_version
+      if postgresql_version | d(none) is not none
       else __postgresql_version_default }}"
     __postgresql_server_tuning: "{{ postgresql_server_tuning
-      if postgresql_server_tuning is not none
+      if postgresql_server_tuning | d(none) is not none
       else __postgresql_server_tuning_default }}"
 
 - name: Record role begin fingerprint
@@ -101,8 +102,10 @@
   stat:
     path: "{{ postgresql_cert_name }}.crt"
   register: __postgresql_cert
+  when: postgresql_cert_name | d(none) is not none
 
 - name: Check TLS private key file
   stat:
     path: "{{ postgresql_cert_name }}.key"
   register: __postgresql_key
+  when: postgresql_cert_name | d(none) is not none

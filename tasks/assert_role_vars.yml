@@ -11,46 +11,50 @@
       got {{ postgresql_version | type_debug }}
   when:
     - postgresql_version is defined
-    - postgresql_version is not none
+    - postgresql_version | d(none) is not none
 
 - name: Assert postgresql_password is null or a string
   ansible.builtin.assert:
     that:
       - >-
-        (postgresql_password is none)
+        (postgresql_password | d(none) is none)
         or (postgresql_password is string)
     fail_msg: >-
       postgresql_password must be null or a string,
       got {{ postgresql_password | type_debug }}
+  when: postgresql_password is defined
 
 - name: Assert postgresql_cert_name is null or a string
   ansible.builtin.assert:
     that:
       - >-
-        (postgresql_cert_name is none)
+        (postgresql_cert_name | d(none) is none)
         or (postgresql_cert_name is string)
     fail_msg: >-
       postgresql_cert_name must be null or a string,
       got {{ postgresql_cert_name | type_debug }}
+  when: postgresql_cert_name is defined
 
 - name: Assert postgresql_server_tuning is null or a boolean
   ansible.builtin.assert:
     that:
       - >-
-        (postgresql_server_tuning is none)
+        (postgresql_server_tuning | d(none) is none)
         or (postgresql_server_tuning is sameas true)
         or (postgresql_server_tuning is sameas false)
     fail_msg: >-
       postgresql_server_tuning must be null or a boolean,
       got {{ postgresql_server_tuning | type_debug }}
+  when: postgresql_server_tuning is defined
 
 - name: Assert postgresql_transactional_update_reboot_ok is null or a boolean
   ansible.builtin.assert:
     that:
       - >-
-        (postgresql_transactional_update_reboot_ok is none)
+        (postgresql_transactional_update_reboot_ok | d(none) is none)
         or (postgresql_transactional_update_reboot_ok is sameas true)
         or (postgresql_transactional_update_reboot_ok is sameas false)
     fail_msg: >-
       postgresql_transactional_update_reboot_ok must be null or a boolean,
       got {{ postgresql_transactional_update_reboot_ok | type_debug }}
+  when: postgresql_transactional_update_reboot_ok is defined
